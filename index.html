@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cornhole Score</title>
+  <style>
+    :root{
+      --bg:#f5f5f5;
+      --panel:#ffffff;
+      --soft:#f8f8f8;
+      --border:rgba(0,0,0,.10);
+      --text:#111827;
+      --muted:#6b7280;
+      --blue:#2563eb;
+      --blue-soft:#eff6ff;
+      --blue-border:#bfdbfe;
+      --pink:#dc2626;
+      --pink-soft:#fee2e2;
+      --pink-border:#fecaca;
+      --shadow:0 18px 45px rgba(0,0,0,.08);
+      --radius-xl:28px;
+      --radius-lg:24px;
+      --radius-md:18px;
+      --radius-sm:14px;
+}
+
+    @keyframes scorePop {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.14); }
+      100% { transform: scale(1); }
+    }
+    .big-score.score-animate{
+      animation: scorePop 0.28s ease;
+    }
+
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+    body{overflow:hidden}
+    button,input{font:inherit}
+    .app-shell{height:100vh;width:100vw;padding:14px}
+    .frame{height:100%;width:100%;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-xl);box-shadow:var(--shadow);overflow:hidden}
+    .topbar{height:64px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:#fff}
+    .topbar-left{display:flex;align-items:center;gap:12px}
+    .logo,.back-btn{height:40px;width:40px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+    .logo{background:#111;color:#fff;font-weight:700}
+    .back-btn{border:1px solid var(--border);background:var(--soft);cursor:pointer}
+    .eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+    .title{font-size:18px;font-weight:700}
+    .pill{background:#f3f4f6;color:var(--muted);padding:7px 12px;border-radius:999px;font-size:14px}
+    .screen{height:calc(100% - 64px);padding:18px}
+    .hidden{display:none!important}
+
+    .card{background:var(--soft);border:1px solid var(--border);border-radius:var(--radius-lg)}
+    .setup-grid{display:grid;grid-template-columns:1.05fr 1.2fr;gap:16px;height:100%}
+    .setup-left{padding:18px;display:flex;flex-direction:column;min-height:0}
+    .setup-left h1{margin:0;font-size:40px;line-height:1;font-weight:800}
+    .setup-left p.sub{margin:10px 0 0;color:var(--muted);font-size:15px}
+    .btn-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+    .toggle-btn{border:0px solid var(--border);background:#f3f4f6;border-radius:22px;padding:16px;text-align:left;cursor:pointer;transition:.18s}
+    .toggle-btn.active{background:#111;color:#fff;border-color:#111}
+    .box{margin-top:16px;border:1px solid var(--border);background:#fff;border-radius:22px;padding:16px}
+    .box-title{font-size:14px;color:var(--muted);margin:0 0 12px}
+    .small-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .option-btn{border:none;border-radius:18px;padding:13px 12px;background:#f3f4f6;color:#111;font-size:18px;font-weight:700;cursor:pointer;transition:.18s}
+    .option-btn.active{background:#111;color:#fff}
+    .rule-btn{border:none;border-radius:18px;padding:13px 12px;background:#f3f4f6;color:#111;cursor:pointer;text-align:left;transition:.18s}
+    .rule-btn.active{background:#111;color:#fff}
+    .rule-btn strong{display:block;font-size:14px}
+    .rule-btn span{display:block;font-size:12px;color:inherit;opacity:.75;margin-top:4px}
+    .start-btn{margin-top:16px;border:none;border-radius:22px;background:#111;color:#fff;padding:18px;font-size:18px;font-weight:700;cursor:pointer}
+    .teams-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;min-height:0}
+    .team-setup{padding:18px;display:flex;flex-direction:column;min-height:0}
+    .team-setup .small{font-size:14px;color:var(--muted);font-weight:600}
+    .small.blue {color: var(--blue);}
+    .small.pink {color: var(--pink);}
+    .team-setup h2{font-size:34px;margin:4px 0 0;line-height:1.05}
+    .field{margin-top:14px}
+    .field label{display:block;font-size:14px;color:var(--muted);margin-bottom:8px}
+    .field input{width:100%;border:1px solid var(--border);background:#fff;border-radius:18px;padding:16px;font-size:18px;font-weight:600;outline:none}
+    .team-foot{margin-top:auto;padding-top:16px;font-size:14px;color:var(--muted)}
+
+    .match-wrap{position:relative;height:100%}
+    .match-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;height:100%}
+    .score-side{padding:18px;display:flex;flex-direction:column;min-height:0}
+    .score-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+    .team-name{font-size:11px;letter-spacing:.22em;text-transform:uppercase;font-weight:800}
+    .team-name.blue{color:var(--blue)}
+    .team-name.pink{color:var(--pink)}
+    .players{margin-top:10px}
+    .players p{margin:0 0 4px;font-size:18px;font-weight:600;color:#374151}
+    .badge{border-radius:18px;padding:8px 14px;font-size:14px}
+    .badge.blue{border:1px solid var(--blue-border);background:var(--blue-soft);color:var(--blue)}
+    .badge.pink{border:1px solid var(--pink-border);background:var(--pink-soft);color:var(--pink)}
+    .big-score-wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+    .big-score{font-size:132px;line-height:.9;font-weight:800;letter-spacing:-.06em;user-select:none}
+    .big-score.blue{color:var(--blue)}
+    .big-score.pink{color:var(--pink)}
+    .selectors{display:flex;flex-direction:column;gap:12px}
+    .selector-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px}
+    .selector-head p{margin:0;font-size:14px;color:var(--muted)}
+    .helper.blue{color:#93c5fd}
+    .helper.pink{color:#f9a8d4}
+    .bag-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+    .bag-btn{border:1px solid var(--border);background:#fff;border-radius:18px;padding:12px 0;font-size:22px;font-weight:700;cursor:pointer;transition:.15s}
+    .bag-btn.selected.blue{background:var(--blue);color:#fff;border-color:var(--blue)}
+    .bag-btn.selected.pink{background:var(--pink);color:#fff;border-color:var(--pink)}
+    .bag-btn.disabled{background:#d1d5db;color:#6b7280;cursor:not-allowed;border-color:#d1d5db}
+    .bag-btn.unavailable.blue{background:var(--blue-soft);color:#bfdbfe;border-color:#dbeafe;cursor:not-allowed}
+    .bag-btn.unavailable.pink{background:var(--pink-soft);color:#fbcfe8;border-color:#fce7f3;cursor:not-allowed}
+    .raw-box{border-radius:18px;padding:14px 16px;background:#fff;border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#374151}
+    .raw-box strong{font-size:20px}
+
+    .center-actions{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+    .action-stack{display:flex;flex-direction:column;gap:14px;align-items:center;pointer-events:auto}
+    .action-main{min-width:220px;border-radius:20px;padding:15px 18px;font-size:16px;font-weight:700;transition:.18s;box-shadow:0 6px 18px rgba(0,0,0,.05);border:1px solid #bfdbfe;background:#fff;color:var(--blue);cursor:pointer}
+    .action-main.disabled{border-color:rgba(0,0,0,.05);color:#9ca3af;cursor:not-allowed}
+    .action-second{min-width:160px;border-radius:18px;padding:12px 16px;font-size:14px;font-weight:600;border:1px solid var(--border);background:rgba(255,255,255,.95);color:#475569;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.05)}
+
+    .victory-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;height:100%}
+    .victory-main{background:#111827;color:#fff;padding:24px;display:flex;flex-direction:column;justify-content:space-between}
+    .victory-main .eyebrow{color:rgba(255,255,255,.45)}
+    .trophy{height:64px;width:64px;border-radius:18px;background:rgba(255,255,255,.10);display:flex;align-items:center;justify-content:center;font-size:28px;margin-top:22px}
+    .victory-title{font-size:54px;line-height:1.05;font-weight:800;margin:24px 0 0;text-align:left}
+    .victory-buttons{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .primary-btn,.secondary-btn{border:none;border-radius:22px;padding:18px;font-size:18px;font-weight:700;cursor:pointer}
+    .primary-btn{background:#fff;color:#111}
+    .secondary-btn{background:rgba(255,255,255,.05);color:#fff;border:1px solid rgba(255,255,255,.15)}
+    .victory-side{padding:20px;display:flex;flex-direction:column;min-height:0}
+    .victory-side h3{margin:0;font-size:32px;line-height:1.1}
+    .summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+    .summary-card{border:1px solid var(--border);background:#fff;border-radius:22px;padding:16px}
+    .summary-card p{margin:0;font-size:14px;color:var(--muted)}
+    .summary-card strong{display:block;margin-top:8px;font-size:40px;line-height:1}
+    .history{margin-top:16px;border:1px solid var(--border);background:#fff;border-radius:22px;padding:16px;flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+    .history p{margin:0;font-size:14px;color:var(--muted)}
+    .history-list{margin-top:12px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+    .history-item{background:#f3f4f6;border-radius:16px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;font-size:14px}
+
+
+    .game-message{
+      min-height: 38px;
+      max-width: 320px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background:#fff;
+      border:1px solid var(--border);
+      box-shadow:0 6px 18px rgba(0,0,0,.05);
+      font-size:13px;
+      font-weight:700;
+      line-height:1.3;
+      text-align:center;
+      color:var(--muted);
+      opacity:0;
+      transform:translateY(4px);
+      transition:opacity .18s ease, transform .18s ease;
+    }
+    .game-message.show{
+      opacity:1;
+      transform:translateY(0);
+    }
+    .game-message.blue{
+      color:var(--blue);
+      border-color:var(--blue-border);
+      background:var(--blue-soft);
+    }
+    .game-message.pink{
+      color:var(--pink);
+      border-color:var(--pink-border);
+      background:var(--pink-soft);
+    }
+    @keyframes score-refused-flash{
+      0%,100%{opacity:1;transform:scale(1);}
+      25%{opacity:.35;transform:scale(1.06);}
+      50%{opacity:1;transform:scale(1);}
+      75%{opacity:.35;transform:scale(1.06);}
+    }
+    .big-score.flash-refused{
+      animation:score-refused-flash .7s ease 2;
+    }
+
+    @media (max-width: 1100px){
+      .setup-grid{grid-template-columns:1fr 1fr}
+      .big-score{font-size:110px}
+      .victory-title{font-size:44px}
+    }
+  </style>
+
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Cornhole Score" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+
+</head>
+<body>
+  <div class="app-shell">
+    <div class="frame">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button id="backBtn" class="back-btn hidden" aria-label="Retour">←</button>
+          <div id="logoBox" class="logo">C</div>
+          <div>
+            <div class="eyebrow">Cornhole Score</div>
+            <div id="topTitle" class="title">Configuration de la partie</div>
+          </div>
+        </div>
+        <div class="pill"> app </div>
+      </div>
+
+      <div id="setupScreen" class="screen">
+        <div class="setup-grid">
+          <section class="card setup-left">
+            <div>
+              <h1>Nouvelle partie</h1>
+              <p class="sub">Configure rapidement ta partie et tu peut commencer.</p>
+            </div>
+            <div class="box">
+              <p class="box-title">style de match</p>
+            <div class="btn-grid-2">
+              <button id="mode1v1" class="toggle-btn">1v1</button>
+              <button id="mode2v2" class="toggle-btn">2v2</button>
+             </div>
+          </div>
+
+            <div class="box">
+              <p class="box-title">Points de fin</p>
+              <div class="btn-grid-2">
+                <button class="option-btn winscore" data-value="15">15</button>
+                <button class="option-btn winscore" data-value="21">21</button>
+              </div>
+            </div>
+
+            <div class="box">
+              <p class="box-title">Règle de victoire</p>
+              <div class="btn-grid-2">
+                <button id="ruleAtLeast" class="rule-btn">
+                  <strong>Atteindre ou dépasser</strong>
+                  <span>Mode facile</span>
+                </button>
+                <button id="ruleExact" class="rule-btn">
+                  <strong>Score exact</strong>
+                  <span>Mode officiel</span>
+                </button>
+              </div>
+            </div>
+
+            <button id="startBtn" class="start-btn">Commencer</button>
+          </section>
+
+          <section class="teams-grid">
+            <section class="card team-setup">
+              <div>
+                <div class="small blue">Équipe 1</div>
+                <h2>Joueurs</h2>
+              </div>
+              <div class="field">
+                <label>Joueur n°1</label>
+                <input id="team1player1" value="Nom" />
+              </div>
+              <div id="team1player2Wrap" class="field">
+                <label>Joueur n°2</label>
+                <input id="team1player2" value="Nom" />
+              </div>
+              <div class="team-foot">   </div>
+            </section>
+            <section class="card team-setup">
+              <div>
+                <div class="small pink">Équipe 2</div>
+                <h2>Joueurs</h2>
+              </div>
+              <div class="field">
+                <label>Joueur n°1</label>
+                <input id="team2player1" value="Nom" />
+              </div>
+              <div id="team2player2Wrap" class="field">
+                <label>Joueur n°2</label>
+                <input id="team2player2" value="Nom" />
+              </div>
+              <div class="team-foot">   </div>
+            </section>
+          </section>
+        </div>
+      </div>
+
+      <div id="matchScreen" class="screen hidden">
+        <div class="match-wrap">
+          <div class="match-grid">
+            <section id="scoreSide1" class="card score-side"></section>
+            <section id="scoreSide2" class="card score-side"></section>
+          </div>
+          <div class="center-actions">
+            <div class="action-stack">
+              <div id="gameMessage" class="game-message"></div>
+              <button id="validateBtn" class="action-main disabled">Valider la manche</button>
+              <button id="undoBtn" class="action-second">↺ Retour</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="victoryScreen" class="screen hidden">
+        <div class="victory-grid">
+          <section class="card victory-main">
+            <div>
+              <div class="eyebrow">Fin de partie</div>
+              <div class="trophy">🏆</div>
+              <h2 id="victoryTitle" class="victory-title">Victoire</h2>
+            </div>
+            <div class="victory-buttons">
+              <button id="rematchBtn" class="primary-btn">Revanche</button>
+              <button id="newGameBtn" class="secondary-btn">Nouvelle partie</button>
+            </div>
+          </section>
+          <section class="card victory-side">
+            <h3>Résumé rapide</h3>
+            <div class="summary-grid">
+              <div class="summary-card"><p>Équipe 1</p><strong id="summary1">0</strong></div>
+              <div class="summary-card"><p>Équipe 2</p><strong id="summary2">0</strong></div>
+            </div>
+            <div class="history">
+              <p>Historique de partie</p>
+              <div id="historyList" class="history-list"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      screen: 'setup',
+      setup: {
+        mode: '1v1',
+        team1Players: ['Joueur 1', 'Joueur 2'],
+        team2Players: ['Joueur 1', 'Joueur 2'],
+        winningScore: 21,
+        winRule: 'exact',
+      },
+      match: getInitialMatch(),
+      winner: null,
+      message: '',
+      messageTeam: null,
+      flashTeam: null,
+      lastScore1: 0,
+      lastScore2: 0,
+    };
+
+    function getInitialMatch() {
+      return {
+        team1Score: 0,
+        team2Score: 0,
+        roundTeam1Hole: null,
+        roundTeam1Board: null,
+        roundTeam2Hole: null,
+        roundTeam2Board: null,
+        history: [],
+      };
+    }
+
+    const el = {
+      topTitle: document.getElementById('topTitle'),
+      backBtn: document.getElementById('backBtn'),
+      logoBox: document.getElementById('logoBox'),
+      setupScreen: document.getElementById('setupScreen'),
+      matchScreen: document.getElementById('matchScreen'),
+      victoryScreen: document.getElementById('victoryScreen'),
+      mode1v1: document.getElementById('mode1v1'),
+      mode2v2: document.getElementById('mode2v2'),
+      winscore: Array.from(document.querySelectorAll('.winscore')),
+      ruleAtLeast: document.getElementById('ruleAtLeast'),
+      ruleExact: document.getElementById('ruleExact'),
+      startBtn: document.getElementById('startBtn'),
+      t1p1: document.getElementById('team1player1'),
+      t1p2: document.getElementById('team1player2'),
+      t2p1: document.getElementById('team2player1'),
+      t2p2: document.getElementById('team2player2'),
+      t1p2Wrap: document.getElementById('team1player2Wrap'),
+      t2p2Wrap: document.getElementById('team2player2Wrap'),
+      scoreSide1: document.getElementById('scoreSide1'),
+      scoreSide2: document.getElementById('scoreSide2'),
+      gameMessage: document.getElementById('gameMessage'),
+      validateBtn: document.getElementById('validateBtn'),
+      undoBtn: document.getElementById('undoBtn'),
+      victoryTitle: document.getElementById('victoryTitle'),
+      summary1: document.getElementById('summary1'),
+      summary2: document.getElementById('summary2'),
+      historyList: document.getElementById('historyList'),
+      rematchBtn: document.getElementById('rematchBtn'),
+      newGameBtn: document.getElementById('newGameBtn'),
+    };
+
+    function getDisplayPlayers(team) {
+      const arr = team === 1 ? state.setup.team1Players : state.setup.team2Players;
+      return state.setup.mode === '1v1' ? [arr[0] || 'Joueur 1'] : arr;
+    }
+
+    function getRaw(team) {
+      const hole = team === 1 ? state.match.roundTeam1Hole : state.match.roundTeam2Hole;
+      const board = team === 1 ? state.match.roundTeam1Board : state.match.roundTeam2Board;
+      return (hole ?? 0) * 3 + (board ?? 0);
+    }
+
+    function getCanValidate() {
+      const m = state.match;
+      const t1Valid = (m.roundTeam1Hole ?? 0) + (m.roundTeam1Board ?? 0) <= 4;
+      const t2Valid = (m.roundTeam2Hole ?? 0) + (m.roundTeam2Board ?? 0) <= 4;
+      return m.roundTeam1Hole !== null && m.roundTeam1Board !== null && m.roundTeam2Hole !== null && m.roundTeam2Board !== null && t1Valid && t2Valid;
+    }
+
+    function setScreen(screen) {
+      state.screen = screen;
+      render();
+    }
+
+    function startMatch() {
+      state.match = getInitialMatch();
+      state.winner = null;
+      state.message = '';
+      state.messageTeam = null;
+      state.flashTeam = null;
+      state.lastScore1 = 0;
+      state.lastScore2 = 0;
+      setScreen('match');
+    }
+
+    function chooseRoundScore(team, type, value) {
+      const match = { ...state.match };
+      const holeKey = team === 1 ? 'roundTeam1Hole' : 'roundTeam2Hole';
+      const boardKey = team === 1 ? 'roundTeam1Board' : 'roundTeam2Board';
+      const prev = { ...state.match };
+
+      match[type === 'hole' ? holeKey : boardKey] = value;
+      const nextHole = match[holeKey];
+      const nextBoard = match[boardKey];
+
+      if (type === 'board' && value === 4) match[holeKey] = 0;
+      if (type === 'hole' && value === 4) match[boardKey] = 0;
+
+      if (type === 'board' && value !== 4 && prev[boardKey] === 4 && prev[holeKey] === 0) {
+        match[holeKey] = null;
+      }
+      if (type === 'hole' && value !== 4 && prev[holeKey] === 4 && prev[boardKey] === 0) {
+        match[boardKey] = null;
+      }
+
+      if ((match[holeKey] ?? 0) + (match[boardKey] ?? 0) > 4) {
+        if (type === 'hole') match[boardKey] = Math.max(0, 4 - value);
+        else match[holeKey] = Math.max(0, 4 - value);
+      }
+
+      state.match = match;
+      render();
+    }
+
+    function validateRound() {
+      if (!getCanValidate()) return;
+      const m = state.match;
+      const t1Hole = m.roundTeam1Hole;
+      const t1Board = m.roundTeam1Board;
+      const t2Hole = m.roundTeam2Hole;
+      const t2Board = m.roundTeam2Board;
+      const t1 = t1Hole * 3 + t1Board;
+      const t2 = t2Hole * 3 + t2Board;
+      let nextTeam1 = m.team1Score;
+      let nextTeam2 = m.team2Score;
+      let delta1 = 0, delta2 = 0;
+
+      state.message = '';
+      state.messageTeam = null;
+      state.flashTeam = null;
+
+      if (t1 > t2) {
+        delta1 = t1 - t2;
+        nextTeam1 += delta1;
+      } else if (t2 > t1) {
+        delta2 = t2 - t1;
+        nextTeam2 += delta2;
+      }
+
+      if (state.setup.winRule === 'exact') {
+        if (nextTeam1 > state.setup.winningScore) {
+          const missing = state.setup.winningScore - m.team1Score;
+          nextTeam1 = m.team1Score;
+          delta1 = 0;
+          state.message = `🔵 Dépassement : aucun point ajouté · il manque ${missing} point${missing > 1 ? 's' : ''} pour gagner`;
+          state.messageTeam = 'blue';
+          state.flashTeam = 1;
+        }
+        if (nextTeam2 > state.setup.winningScore) {
+          const missing = state.setup.winningScore - m.team2Score;
+          nextTeam2 = m.team2Score;
+          delta2 = 0;
+          state.message = `🔴 Dépassement : aucun point ajouté · il manque ${missing} point${missing > 1 ? 's' : ''} pour gagner`;
+          state.messageTeam = 'pink';
+          state.flashTeam = 2;
+        }
+      }
+
+      const roundRecord = {
+        round: m.history.length + 1,
+        team1Hole: t1Hole, team1Board: t1Board,
+        team2Hole: t2Hole, team2Board: t2Board,
+        rawTeam1: t1, rawTeam2: t2,
+        delta1, delta2,
+        total1: nextTeam1, total2: nextTeam2,
+      };
+
+      const team1Wins = state.setup.winRule === 'exact'
+        ? nextTeam1 === state.setup.winningScore
+        : nextTeam1 >= state.setup.winningScore;
+
+      const team2Wins = state.setup.winRule === 'exact'
+        ? nextTeam2 === state.setup.winningScore
+        : nextTeam2 >= state.setup.winningScore;
+      const resolvedWinner = team1Wins ? 'Équipe 1' : team2Wins ? 'Équipe 2' : null;
+
+      state.match = {
+        ...m,
+        team1Score: nextTeam1,
+        team2Score: nextTeam2,
+        roundTeam1Hole: null,
+        roundTeam1Board: null,
+        roundTeam2Hole: null,
+        roundTeam2Board: null,
+        history: [...m.history, roundRecord],
+      };
+
+      if (resolvedWinner) {
+        state.winner = resolvedWinner;
+        setScreen('victory');
+        return;
+      }
+      render();
+
+      if (state.message) {
+        window.clearTimeout(window.__cornholeMessageTimer);
+        window.__cornholeMessageTimer = window.setTimeout(() => {
+          state.message = '';
+          state.messageTeam = null;
+          state.flashTeam = null;
+          render();
+        }, 6000);
+      }
+    }
+
+    function undoRound() {
+      const history = [...state.match.history];
+      if (!history.length) return;
+      history.pop();
+      const last = history[history.length - 1];
+      state.match = {
+        ...state.match,
+        team1Score: last ? last.total1 : 0,
+        team2Score: last ? last.total2 : 0,
+        roundTeam1Hole: null,
+        roundTeam1Board: null,
+        roundTeam2Hole: null,
+        roundTeam2Board: null,
+        history,
+      };
+      state.winner = null;
+      state.message = '';
+      state.messageTeam = null;
+      state.flashTeam = null;
+      render();
+    }
+
+    function getVictoryText() {
+      const winners = state.winner === 'Équipe 1' ? getDisplayPlayers(1) : state.winner === 'Équipe 2' ? getDisplayPlayers(2) : [];
+      if (!winners.length) return 'Victoire';
+      if (winners.length === 1) return `${winners[0]} remporte la partie`;
+      return `${winners[0]} et ${winners[1]} remportent la partie`;
+    }
+
+    function renderScoreSide(node, cfg) {
+      const { team, accent } = cfg;
+      const players = getDisplayPlayers(team);
+      const total = team === 1 ? state.match.team1Score : state.match.team2Score;
+      const hole = team === 1 ? state.match.roundTeam1Hole : state.match.roundTeam2Hole;
+      const board = team === 1 ? state.match.roundTeam1Board : state.match.roundTeam2Board;
+      const raw = getRaw(team);
+      const holeLocked = board === 4;
+      const boardLocked = hole === 4;
+      const maxHole = board === null ? 4 : Math.max(0, 4 - board);
+      const maxBoard = hole === null ? 4 : Math.max(0, 4 - hole);
+
+      node.innerHTML = `
+        <div class="score-top">
+          <div>
+            <div class="team-name ${accent}">Équipe ${team}</div>
+            <div class="players">${players.map(p => `<p>${escapeHtml(p || 'Joueur')}</p>`).join('')}</div>
+          </div>
+          <div class="badge ${accent}">Total</div>
+        </div>
+        <div class="big-score-wrap"><div class="big-score ${accent} ${state.flashTeam === team ? 'flash-refused' : ''}">${total}</div></div>
+        <div class="selectors">
+          ${renderBagSelector(team, 'hole', 'Dans le trou', hole, holeLocked, holeLocked ? 'Mis à 0 automatiquement' : '', maxHole, accent)}
+          ${renderBagSelector(team, 'board', 'Sur la planche', board, boardLocked, boardLocked ? 'Mis à 0 automatiquement' : '', maxBoard, accent)}
+          <div class="raw-box"><span>Score brut de manche</span><strong>${hole === null || board === null ? '–' : raw}</strong></div>
+        </div>
+      `;
+
+      node.querySelectorAll('[data-team]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.disabled) return;
+          chooseRoundScore(Number(btn.dataset.team), btn.dataset.type, Number(btn.dataset.value));
+        });
+      });
+    }
+
+    function renderBagSelector(team, type, label, selected, disabled, helper, maxAllowed, accent) {
+      return `
+        <div>
+          <div class="selector-head">
+            <p>${label}</p>
+            ${helper ? `<p class="helper ${accent}">${helper}</p>` : ''}
+          </div>
+          <div class="bag-grid">
+            ${[0,1,2,3,4].map(value => {
+              const isUnavailable = !disabled && value > maxAllowed && selected !== value;
+              const cls = [
+                'bag-btn',
+                selected === value ? `selected ${accent}` : '',
+                disabled ? 'disabled' : '',
+                isUnavailable ? `unavailable ${accent}` : ''
+              ].join(' ').trim();
+              const isDisabled = disabled || isUnavailable;
+              return `<button class="${cls}" data-team="${team}" data-type="${type}" data-value="${value}" ${isDisabled ? 'disabled' : ''}>${value}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHistory() {
+      const items = state.match.history.slice(-6).reverse();
+      if (!items.length) {
+        el.historyList.innerHTML = '<div style="color:#9ca3af">Aucune donnée.</div>';
+        return;
+      }
+      el.historyList.innerHTML = items.map(item => `
+        <div class="history-item">
+          <span>Manche ${item.round}</span>
+          <strong>${item.total1} - ${item.total2}</strong>
+        </div>
+      `).join('');
+    }
+
+    function render() {
+      const isSetup = state.screen === 'setup';
+      const isMatch = state.screen === 'match';
+      const isVictory = state.screen === 'victory';
+
+      el.setupScreen.classList.toggle('hidden', !isSetup);
+      el.matchScreen.classList.toggle('hidden', !isMatch);
+      el.victoryScreen.classList.toggle('hidden', !isVictory);
+      el.backBtn.classList.toggle('hidden', isSetup);
+      el.logoBox.classList.toggle('hidden', !isSetup);
+      el.topTitle.textContent = isSetup ? 'Configuration de la partie' : isMatch ? 'Jeu en cours' : 'Fin de partie';
+
+      el.mode1v1.classList.toggle('active', state.setup.mode === '1v1');
+      el.mode2v2.classList.toggle('active', state.setup.mode === '2v2');
+      el.winscore.forEach(btn => btn.classList.toggle('active', Number(btn.dataset.value) === state.setup.winningScore));
+      el.ruleAtLeast.classList.toggle('active', state.setup.winRule === 'at_least');
+      el.ruleExact.classList.toggle('active', state.setup.winRule === 'exact');
+      el.t1p2Wrap.classList.toggle('hidden', state.setup.mode === '1v1');
+      el.t2p2Wrap.classList.toggle('hidden', state.setup.mode === '1v1');
+
+      if (isMatch) {
+        renderScoreSide(el.scoreSide1, { team: 1, accent: 'blue' });
+        renderScoreSide(el.scoreSide2, { team: 2, accent: 'pink' });
+        const can = getCanValidate();
+        el.validateBtn.classList.toggle('disabled', !can);
+        el.validateBtn.disabled = !can;
+        el.gameMessage.textContent = state.message || '';
+        el.gameMessage.className = `game-message${state.message ? ' show' : ''}${state.messageTeam ? ' ' + state.messageTeam : ''}`;
+
+        const score1El = el.scoreSide1.querySelector('.big-score');
+        const score2El = el.scoreSide2.querySelector('.big-score');
+
+        if (score1El && state.match.team1Score !== state.lastScore1) {
+          score1El.classList.add('score-animate');
+          window.setTimeout(() => score1El.classList.remove('score-animate'), 280);
+        }
+
+        if (score2El && state.match.team2Score !== state.lastScore2) {
+          score2El.classList.add('score-animate');
+          window.setTimeout(() => score2El.classList.remove('score-animate'), 280);
+        }
+
+        state.lastScore1 = state.match.team1Score;
+        state.lastScore2 = state.match.team2Score;
+      }
+
+      if (isVictory) {
+        el.victoryTitle.textContent = getVictoryText();
+        el.summary1.textContent = state.match.team1Score;
+        el.summary2.textContent = state.match.team2Score;
+        renderHistory();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    el.mode1v1.addEventListener('click', () => { state.setup.mode = '1v1'; render(); });
+    el.mode2v2.addEventListener('click', () => { state.setup.mode = '2v2'; render(); });
+    el.winscore.forEach(btn => btn.addEventListener('click', () => { state.setup.winningScore = Number(btn.dataset.value); render(); }));
+    el.ruleAtLeast.addEventListener('click', () => { state.setup.winRule = 'at_least'; render(); });
+    el.ruleExact.addEventListener('click', () => { state.setup.winRule = 'exact'; render(); });
+    el.startBtn.addEventListener('click', startMatch);
+    el.validateBtn.addEventListener('click', validateRound);
+    el.undoBtn.addEventListener('click', undoRound);
+    el.backBtn.addEventListener('click', () => setScreen('setup'));
+    el.rematchBtn.addEventListener('click', () => { state.match = getInitialMatch(); state.winner = null; state.message = ''; state.messageTeam = null; state.flashTeam = null; state.lastScore1 = 0; state.lastScore2 = 0; setScreen('match'); });
+    el.newGameBtn.addEventListener('click', () => { state.match = getInitialMatch(); state.winner = null; state.message = ''; state.messageTeam = null; state.flashTeam = null; state.lastScore1 = 0; state.lastScore2 = 0; setScreen('setup'); });
+
+    el.t1p1.addEventListener('input', e => { state.setup.team1Players[0] = e.target.value; });
+    el.t1p2.addEventListener('input', e => { state.setup.team1Players[1] = e.target.value; });
+    el.t2p1.addEventListener('input', e => { state.setup.team2Players[0] = e.target.value; });
+    el.t2p2.addEventListener('input', e => { state.setup.team2Players[1] = e.target.value; });
+
+    render();
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch((err) => {
+          console.error('Service worker registration failed:', err);
+        });
+      });
+    }
+  </script>
+
+</body>
+</html>
